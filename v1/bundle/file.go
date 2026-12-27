@@ -403,7 +403,8 @@ func (t *tarballLoader) NextFile() (*Descriptor, error) {
 				f := file{name: header.Name}
 
 				// Note(philipc): We rely on the previous size check in this loop for safety.
-				buf := bytes.NewBuffer(make([]byte, 0, header.Size))
+				// The extra MinRead keeps ReadFrom from growing the buffer just to see EOF.
+				buf := bytes.NewBuffer(make([]byte, 0, header.Size+bytes.MinRead))
 				if _, err := io.Copy(buf, t.tr); err != nil {
 					return nil, fmt.Errorf("failed to copy file %s: %w", header.Name, err)
 				}
